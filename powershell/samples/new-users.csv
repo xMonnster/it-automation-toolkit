@@ -1,0 +1,4 @@
+FirstName,LastName,Department,JobTitle,ManagerUpn,StartDate,Groups
+Łukasz,Żółć,IT,DevOps Engineer,anna.nowak@contoso.com,2027-01-04,sg-it-staff;sg-license-m365-e3
+Zofia,Gęślarz-Wiśniewska,Finance,Analyst,piotr.zielinski@contoso.com,2027-01-11,sg-finance;sg-license-m365-e3
+Jan,Kowalski,Sales,Account Manager,,2027-01-04,sg-sales
