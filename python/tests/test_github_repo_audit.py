@@ -70,3 +70,9 @@ def test_main_lists_and_exits_nonzero(capsys):
     rc = ga.main(["--org", "org"], fetch=lambda p: pages.get(p, API.get(p)))
     assert rc == 1
     assert "1/2 repositories need attention" in capsys.readouterr().out
+
+
+def test_min_reviews_threshold():
+    r = repo("ruleset")  # 1 required review
+    assert ga.audit_repo(fetch, r, NOW, 365, min_reviews=2)["issues"] == "1 required reviews (expected 2)"
+    assert ga.audit_repo(fetch, r, NOW, 365, min_reviews=0)["issues"] == ""

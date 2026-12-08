@@ -77,7 +77,7 @@ def default_branch_protected(fetch: Fetch, repo: dict) -> tuple[bool, int]:
     return False, 0
 
 
-def audit_repo(fetch: Fetch, repo: dict, now: datetime, stale_days: int) -> dict:
+def audit_repo(fetch: Fetch, repo: dict, now: datetime, stale_days: int, min_reviews: int = 1) -> dict:
     full = repo["full_name"]
     if "security_and_analysis" not in repo:  # list endpoints omit it - fetch the full repo object
         repo = {**repo, **(fetch(f"/repos/{full}") or {})}
@@ -96,8 +96,8 @@ def audit_repo(fetch: Fetch, repo: dict, now: datetime, stale_days: int) -> dict
     if not repo.get("archived"):
         if not protected:
             issues.append("default branch unprotected")
-        elif reviews < 1:
-            issues.append("no required reviews")
+        elif reviews < min_reviews:
+            issues.append(f"{reviews} required reviews (expected {min_reviews})")
         if not enabled("secret_scanning"):
             issues.append("secret scanning off")
         elif not enabled("secret_scanning_push_protection"):
@@ -123,6 +123,12 @@ def main(argv: list[str] | None = None, fetch: Fetch | None = None) -> int:
     who.add_argument("--org")
     who.add_argument("--user")
     parser.add_argument("--stale-days", type=int, default=365)
+    parser.add_argument(
+        "--min-reviews",
+        type=int,
+        default=1,
+        help="required approvals on the default branch (0 for solo repos)",
+    )
     parser.add_argument("--csv")
     args = parser.parse_args(argv)
 
@@ -134,7 +140,7 @@ def main(argv: list[str] | None = None, fetch: Fetch | None = None) -> int:
 
     now = datetime.now(UTC)
     repos = list_repos(fetch, args.org or args.user, is_org=bool(args.org))
-    rows = [audit_repo(fetch, r, now, args.stale_days) for r in repos]
+    rows = [audit_repo(fetch, r, now, args.stale_days, args.min_reviews) for r in repos]
     rows.sort(key=lambda r: (r["issues"] == "", r["repo"]))
 
     for r in rows:
